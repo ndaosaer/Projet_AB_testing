@@ -1,0 +1,12 @@
+Métrique,Valeur
+Taux Control (%),12.04
+Taux Treatment (%),11.89
+Différence absolue (pp),-0.15
+Lift relatif (%),-1.23
+Z-statistic,-1.2369
+P-value (Z-test),0.216116
+P-value (Chi²),0.218232
+IC 95% (min),-0.38%
+IC 95% (max),0.09%
+Puissance statistique,23.48%
+Significatif (α=0.05),NON

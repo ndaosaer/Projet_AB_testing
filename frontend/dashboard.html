@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A/B Testing Dashboard - Professional Analytics</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Work+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0e1a;
+            --bg-card: #141824;
+            --bg-hover: #1a1f2e;
+            --accent-cyan: #00d9ff;
+            --accent-purple: #a855f7;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --text-primary: #e5e7eb;
+            --text-secondary: #9ca3af;
+            --border: #1f2937;
+            --glow-cyan: rgba(0, 217, 255, 0.3);
+            --glow-purple: rgba(168, 85, 247, 0.3);
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.05;
+            background: 
+                radial-gradient(circle at 20% 80%, var(--accent-cyan) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, var(--accent-purple) 0%, transparent 50%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.05; }
+            50% { opacity: 0.15; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header avec effet néon */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .header h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -2px;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 30px var(--glow-cyan);
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 10px var(--glow-cyan)); }
+            50% { filter: drop-shadow(0 0 20px var(--glow-purple)); }
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        /* Cards avec bordures animées */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 20px 40px rgba(0, 217, 255, 0.15);
+        }
+
+        .card-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.3rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title::before {
+            content: '▸';
+            color: var(--accent-purple);
+            font-size: 1.5rem;
+        }
+
+        /* Input form avec style futuriste */
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-field {
+            position: relative;
+        }
+
+        .input-field label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .input-field input,
+        .input-field select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Work Sans', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-field input:focus,
+        .input-field select:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px var(--glow-cyan);
+        }
+
+        /* Boutons avec animation */
+        .btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px var(--glow-cyan);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Results avec animations stagger */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-hover), var(--bg-card));
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-family: 'Space Mono', monospace;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            background: linear-gradient(135deg, var(--accent-cyan), white);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Badge de décision */
+        .decision-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .decision-badge.significant {
+            background: linear-gradient(135deg, var(--accent-green), #059669);
+            color: white;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+
+        .decision-badge.not-significant {
+            background: linear-gradient(135deg, var(--accent-red), #dc2626);
+            color: white;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--bg-hover);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 2px;
+            animation: progress 2s ease-out;
+        }
+
+        @keyframes progress {
+            from { width: 0; }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Tab system */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tab.active {
+            color: var(--accent-cyan);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg"></div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function ABTestingDashboard() {
+            const [activeTab, setActiveTab] = useState('frequentist');
+            const [loading, setLoading] = useState(false);
+            const [results, setResults] = useState(null);
+            
+            const [formData, setFormData] = useState({
+                controlConversions: 17489,
+                controlTrials: 145274,
+                treatmentConversions: 17264,
+                treatmentTrials: 145311,
+                alpha: 0.05,
+                alphaPrior: 1,
+                betaPrior: 1
+            });
+
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: parseFloat(value) || 0
+                }));
+            };
+
+            const calculateFrequentist = () => {
+                setLoading(true);
+                
+                // Simulation de calcul
+                setTimeout(() => {
+                    const pControl = formData.controlConversions / formData.controlTrials;
+                    const pTreatment = formData.treatmentConversions / formData.treatmentTrials;
+                    
+                    const pPool = (formData.controlConversions + formData.treatmentConversions) / 
+                                  (formData.controlTrials + formData.treatmentTrials);
+                    const sePool = Math.sqrt(pPool * (1 - pPool) * 
+                                           (1/formData.controlTrials + 1/formData.treatmentTrials));
+                    
+                    const zStat = (pTreatment - pControl) / sePool;
+                    const pValue = 2 * (1 - normalCDF(Math.abs(zStat)));
+                    
+                    const seDiff = Math.sqrt(pControl*(1-pControl)/formData.controlTrials + 
+                                           pTreatment*(1-pTreatment)/formData.treatmentTrials);
+                    const ciLow = (pTreatment - pControl) - 1.96 * seDiff;
+                    const ciHigh = (pTreatment - pControl) + 1.96 * seDiff;
+                    
+                    setResults({
+                        type: 'frequentist',
+                        controlRate: pControl,
+                        treatmentRate: pTreatment,
+                        difference: pTreatment - pControl,
+                        lift: ((pTreatment - pControl) / pControl) * 100,
+                        zStatistic: zStat,
+                        pValue: pValue,
+                        ciLow: ciLow,
+                        ciHigh: ciHigh,
+                        significant: pValue < formData.alpha
+                    });
+                    setLoading(false);
+                }, 500);
+            };
+
+            const calculateBayesian = () => {
+                setLoading(true);
+                
+                setTimeout(() => {
+                    const alphaC = formData.alphaPrior + formData.controlConversions;
+                    const betaC = formData.betaPrior + (formData.controlTrials - formData.controlConversions);
+                    const alphaT = formData.alphaPrior + formData.treatmentConversions;
+                    const betaT = formData.betaPrior + (formData.treatmentTrials - formData.treatmentConversions);
+                    
+                    const meanControl = alphaC / (alphaC + betaC);
+                    const meanTreatment = alphaT / (alphaT + betaT);
+                    
+                    // Monte Carlo simulation
+                    const nSamples = 10000;
+                    let treatmentBetter = 0;
+                    for (let i = 0; i < nSamples; i++) {
+                        const thetaC = betaRandom(alphaC, betaC);
+                        const thetaT = betaRandom(alphaT, betaT);
+                        if (thetaT > thetaC) treatmentBetter++;
+                    }
+                    
+                    const probTreatmentBetter = treatmentBetter / nSamples;
+                    
+                    setResults({
+                        type: 'bayesian',
+                        controlRate: meanControl,
+                        treatmentRate: meanTreatment,
+                        difference: meanTreatment - meanControl,
+                        lift: ((meanTreatment - meanControl) / meanControl) * 100,
+                        probTreatmentBetter: probTreatmentBetter,
+                        significant: probTreatmentBetter > 0.95 || probTreatmentBetter < 0.05
+                    });
+                    setLoading(false);
+                }, 500);
+            };
+
+            // Helper functions
+            const normalCDF = (x) => {
+                const t = 1 / (1 + 0.2316419 * Math.abs(x));
+                const d = 0.3989423 * Math.exp(-x * x / 2);
+                const prob = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+                return x > 0 ? 1 - prob : prob;
+            };
+
+            const betaRandom = (alpha, beta) => {
+                // Simple beta distribution sampler
+                const u = Math.random();
+                const v = Math.random();
+                const x = Math.pow(u, 1/alpha);
+                const y = Math.pow(v, 1/beta);
+                return x / (x + y);
+            };
+
+            const formatPercent = (num) => (num * 100).toFixed(2) + '%';
+            const formatNumber = (num) => num.toFixed(4);
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>A/B TESTING ANALYTICS</h1>
+                        <p>Advanced Statistical Analysis Platform</p>
+                    </div>
+
+                    {/* Tabs */}
+                    <div className="tabs">
+                        <button 
+                            className={`tab ${activeTab === 'frequentist' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('frequentist')}
+                        >
+                            Frequentist
+                        </button>
+                        <button 
+                            className={`tab ${activeTab === 'bayesian' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('bayesian')}
+                        >
+                            Bayesian
+                        </button>
+                    </div>
+
+                    {/* Input Form */}
+                    <div className="card">
+                        <div className="card-title">Data Input</div>
+                        <div className="input-group">
+                            <div className="input-field">
+                                <label>Control Conversions</label>
+                                <input 
+                                    type="number" 
+                                    name="controlConversions"
+                                    value={formData.controlConversions}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                            <div className="input-field">
+                                <label>Control Trials</label>
+                                <input 
+                                    type="number" 
+                                    name="controlTrials"
+                                    value={formData.controlTrials}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                            <div className="input-field">
+                                <label>Treatment Conversions</label>
+                                <input 
+                                    type="number" 
+                                    name="treatmentConversions"
+                                    value={formData.treatmentConversions}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                            <div className="input-field">
+                                <label>Treatment Trials</label>
+                                <input 
+                                    type="number" 
+                                    name="treatmentTrials"
+                                    value={formData.treatmentTrials}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                        </div>
+
+                        {activeTab === 'frequentist' && (
+                            <div className="input-field" style={{ maxWidth: '300px' }}>
+                                <label>Alpha (α)</label>
+                                <input 
+                                    type="number" 
+                                    name="alpha"
+                                    step="0.01"
+                                    value={formData.alpha}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                        )}
+
+                        {activeTab === 'bayesian' && (
+                            <div className="input-group" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                                <div className="input-field">
+                                    <label>Alpha Prior</label>
+                                    <input 
+                                        type="number" 
+                                        name="alphaPrior"
+                                        step="0.1"
+                                        value={formData.alphaPrior}
+                                        onChange={handleInputChange}
+                                    />
+                                </div>
+                                <div className="input-field">
+                                    <label>Beta Prior</label>
+                                    <input 
+                                        type="number" 
+                                        name="betaPrior"
+                                        step="0.1"
+                                        value={formData.betaPrior}
+                                        onChange={handleInputChange}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        <button 
+                            className="btn" 
+                            onClick={activeTab === 'frequentist' ? calculateFrequentist : calculateBayesian}
+                            disabled={loading}
+                        >
+                            {loading ? <span className="loading"></span> : 'Run Analysis'}
+                        </button>
+                    </div>
+
+                    {/* Results */}
+                    {results && (
+                        <div className="card">
+                            <div className="card-title">Analysis Results</div>
+                            
+                            <div className="results-grid">
+                                <div className="stat-card">
+                                    <div className="stat-label">Control Rate</div>
+                                    <div className="stat-value">{formatPercent(results.controlRate)}</div>
+                                    <div className="stat-description">Baseline conversion</div>
+                                </div>
+                                
+                                <div className="stat-card">
+                                    <div className="stat-label">Treatment Rate</div>
+                                    <div className="stat-value">{formatPercent(results.treatmentRate)}</div>
+                                    <div className="stat-description">New variant conversion</div>
+                                </div>
+                                
+                                <div className="stat-card">
+                                    <div className="stat-label">Difference</div>
+                                    <div className="stat-value">{formatPercent(results.difference)}</div>
+                                    <div className="stat-description">Absolute change</div>
+                                    <div className="progress-bar">
+                                        <div className="progress-fill" style={{width: `${Math.abs(results.difference) * 1000}%`}}></div>
+                                    </div>
+                                </div>
+                                
+                                <div className="stat-card">
+                                    <div className="stat-label">Relative Lift</div>
+                                    <div className="stat-value">{results.lift.toFixed(2)}%</div>
+                                    <div className="stat-description">Percentage improvement</div>
+                                </div>
+                            </div>
+
+                            {results.type === 'frequentist' && (
+                                <>
+                                    <div className="results-grid" style={{ marginTop: '1.5rem' }}>
+                                        <div className="stat-card">
+                                            <div className="stat-label">Z-Statistic</div>
+                                            <div className="stat-value">{formatNumber(results.zStatistic)}</div>
+                                        </div>
+                                        
+                                        <div className="stat-card">
+                                            <div className="stat-label">P-Value</div>
+                                            <div className="stat-value">{formatNumber(results.pValue)}</div>
+                                        </div>
+                                        
+                                        <div className="stat-card" style={{ gridColumn: 'span 2' }}>
+                                            <div className="stat-label">95% Confidence Interval</div>
+                                            <div className="stat-value" style={{ fontSize: '1.5rem' }}>
+                                                [{formatPercent(results.ciLow)}, {formatPercent(results.ciHigh)}]
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className={`decision-badge ${results.significant ? 'significant' : 'not-significant'}`}>
+                                        {results.significant ? '✓ Statistically Significant' : '✗ Not Significant'}
+                                    </div>
+                                </>
+                            )}
+
+                            {results.type === 'bayesian' && (
+                                <>
+                                    <div className="stat-card" style={{ marginTop: '1.5rem' }}>
+                                        <div className="stat-label">P(Treatment &gt; Control)</div>
+                                        <div className="stat-value">{formatPercent(results.probTreatmentBetter)}</div>
+                                        <div className="stat-description">Probability treatment is better</div>
+                                        <div className="progress-bar">
+                                            <div className="progress-fill" style={{width: `${results.probTreatmentBetter * 100}%`}}></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className={`decision-badge ${results.significant ? 'significant' : 'not-significant'}`}>
+                                        {results.probTreatmentBetter > 0.95 ? '✓ Deploy Treatment' : 
+                                         results.probTreatmentBetter < 0.05 ? '✓ Keep Control' :
+                                         '⚠ Inconclusive - Continue Testing'}
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<ABTestingDashboard />, document.getElementById('root'));
+    </script>
+</body>
+</html>

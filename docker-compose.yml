@@ -1,0 +1,131 @@
+version: '3.8'
+
+services:
+  # API FastAPI
+  api:
+    build: .
+    container_name: ab_testing_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./api:/app/api
+      - ./scripts:/app/scripts
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ./visualizations:/app/visualizations
+    environment:
+      - PYTHONUNBUFFERED=1
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./ab_testing.db}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+    depends_on:
+      - redis
+      - postgres
+    networks:
+      - ab_testing_network
+    restart: unless-stopped
+
+  # Base de données PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: ab_testing_postgres
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-abtesting}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-abtesting_password}
+      - POSTGRES_DB=${POSTGRES_DB:-abtesting_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ab_testing_network
+    restart: unless-stopped
+
+  # Redis pour cache et queue
+  redis:
+    image: redis:7-alpine
+    container_name: ab_testing_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - ab_testing_network
+    restart: unless-stopped
+
+  # Frontend (serveur web simple pour la démo)
+  frontend:
+    image: nginx:alpine
+    container_name: ab_testing_frontend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    networks:
+      - ab_testing_network
+    restart: unless-stopped
+
+  # Worker Celery (optionnel - pour tâches async)
+  worker:
+    build: .
+    container_name: ab_testing_worker
+    command: celery -A api.celery_app worker --loglevel=info
+    volumes:
+      - ./api:/app/api
+      - ./scripts:/app/scripts
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ./visualizations:/app/visualizations
+    environment:
+      - PYTHONUNBUFFERED=1
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+    depends_on:
+      - redis
+      - postgres
+    networks:
+      - ab_testing_network
+    restart: unless-stopped
+
+  # Monitoring avec Prometheus (optionnel)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: ab_testing_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - ab_testing_network
+    restart: unless-stopped
+
+  # Grafana pour visualisation (optionnel)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ab_testing_grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+    depends_on:
+      - prometheus
+    networks:
+      - ab_testing_network
+    restart: unless-stopped
+
+networks:
+  ab_testing_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:

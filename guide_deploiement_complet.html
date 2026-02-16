@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide de Déploiement Complet - A/B Testing Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --code-bg: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+
+        nav {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .nav-link {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary);
+            padding-left: 15px;
+        }
+
+        h3 {
+            color: var(--secondary);
+            font-size: 1.5rem;
+            margin: 25px 0 15px 0;
+        }
+
+        h4 {
+            color: var(--dark);
+            font-size: 1.2rem;
+            margin: 20px 0 10px 0;
+        }
+
+        .step {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        code {
+            background: var(--code-bg);
+            color: #e5e7eb;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background: var(--code-bg);
+            color: #e5e7eb;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border: 2px solid var(--primary);
+        }
+
+        pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+        .command {
+            background: var(--code-bg);
+            color: #10b981;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        .command::before {
+            content: '$ ';
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 5px solid;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border-color: var(--primary);
+            color: #1e40af;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border-color: var(--success);
+            color: #065f46;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border-color: var(--warning);
+            color: #92400e;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            border-color: var(--danger);
+            color: #991b1b;
+        }
+
+        .icon {
+            margin-right: 8px;
+        }
+
+        .cloud-provider {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 2px solid var(--primary);
+        }
+
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .checklist li {
+            padding: 8px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .checklist li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .tab-container {
+            margin: 20px 0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            background: var(--light);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 10px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .architecture-diagram {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            border: 2px solid var(--primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: var(--light);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-primary { background: var(--primary); color: white; }
+        .badge-success { background: var(--success); color: white; }
+        .badge-warning { background: var(--warning); color: white; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            h2 { font-size: 1.5rem; }
+            .container { padding: 10px; }
+            .section { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Guide de Déploiement Complet</h1>
+            <p class="subtitle">Plateforme A/B Testing Enterprise - Du Local au Cloud</p>
+        </header>
+
+        <nav>
+            <div class="nav-links">
+                <a href="#prerequis" class="nav-link">Prérequis</a>
+                <a href="#local" class="nav-link">Setup Local</a>
+                <a href="#github" class="nav-link">GitHub</a>
+                <a href="#docker" class="nav-link">Docker</a>
+                <a href="#aws" class="nav-link">AWS</a>
+                <a href="#azure" class="nav-link">Azure</a>
+                <a href="#gcp" class="nav-link">GCP</a>
+                <a href="#heroku" class="nav-link">Heroku</a>
+                <a href="#monitoring" class="nav-link">Monitoring</a>
+            </div>
+        </nav>
+
+        <!-- SECTION 0: PRÉREQUIS -->
+        <section id="prerequis" class="section">
+            <h2>📋 Prérequis Essentiels</h2>
+            
+            <div class="alert alert-info">
+                <strong>ℹ️ Important :</strong> Assurez-vous d'avoir tous les outils installés avant de commencer.
+            </div>
+
+            <h3>Outils Requis</h3>
+            <ul class="checklist">
+                <li>Git (version 2.30+)</li>
+                <li>Python 3.11 ou supérieur</li>
+                <li>Docker Desktop (version 20.10+)</li>
+                <li>Node.js 18+ (pour le frontend)</li>
+                <li>Compte GitHub (gratuit)</li>
+                <li>Terminal / Command Line</li>
+            </ul>
+
+            <h3>Installation des Prérequis</h3>
+
+            <div class="tab-container">
+                <div class="tabs">
+                    <button class="tab-button active" onclick="showTab('windows-prereq')">Windows</button>
+                    <button class="tab-button" onclick="showTab('mac-prereq')">macOS</button>
+                    <button class="tab-button" onclick="showTab('linux-prereq')">Linux</button>
+                </div>
+
+                <div id="windows-prereq" class="tab-content active">
+                    <h4>Installation sur Windows</h4>
+                    
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <strong>Git pour Windows</strong>
+                        <p>Télécharger depuis : <a href="https://git-scm.com/download/win">https://git-scm.com/download/win</a></p>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <strong>Python 3.11</strong>
+                        <p>Télécharger depuis : <a href="https://www.python.org/downloads/">https://www.python.org/downloads/</a></p>
+                        <div class="alert alert-warning">
+                            ⚠️ Cocher "Add Python to PATH" lors de l'installation
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <strong>Docker Desktop</strong>
+                        <p>Télécharger depuis : <a href="https://www.docker.com/products/docker-desktop">https://www.docker.com/products/docker-desktop</a></p>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <strong>Vérification</strong>
+                        <pre><code>git --version
+python --version
+docker --version
+docker-compose --version</code></pre>
+                    </div>
+                </div>
+
+                <div id="mac-prereq" class="tab-content">
+                    <h4>Installation sur macOS</h4>
+                    
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <strong>Homebrew (si pas installé)</strong>
+                        <div class="command">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</div>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <strong>Git, Python et Docker</strong>
+                        <div class="command">brew install git python@3.11</div>
+                        <div class="command">brew install --cask docker</div>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <strong>Vérification</strong>
+                        <pre><code>git --version
+python3 --version
+docker --version</code></pre>
+                    </div>
+                </div>
+
+                <div id="linux-prereq" class="tab-content">
+                    <h4>Installation sur Linux (Ubuntu/Debian)</h4>
+                    
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <strong>Mise à jour du système</strong>
+                        <div class="command">sudo apt update && sudo apt upgrade -y</div>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <strong>Installation Git et Python</strong>
+                        <div class="command">sudo apt install -y git python3.11 python3-pip</div>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <strong>Installation Docker</strong>
+                        <pre><code>curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+sudo usermod -aG docker $USER
+newgrp docker</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: SETUP LOCAL -->
+        <section id="local" class="section">
+            <h2>💻 Configuration Locale du Projet</h2>
+
+            <div class="alert alert-info">
+                <strong>📍 Chemin du projet :</strong> <code>C:\Users\Easy Services Pro\AB_testing_project_V1</code>
+            </div>
+
+            <h3>Étape 1 : Navigation vers le Projet</h3>
+            
+            <div class="tab-container">
+                <div class="tabs">
+                    <button class="tab-button active" onclick="showTab('windows-local')">Windows</button>
+                    <button class="tab-button" onclick="showTab('mac-local')">macOS/Linux</button>
+                </div>
+
+                <div id="windows-local" class="tab-content active">
+                    <div class="command">cd "C:\Users\Easy Services Pro\AB_testing_project_V1"</div>
+                    <p>ou via PowerShell :</p>
+                    <div class="command">Set-Location -Path "C:\Users\Easy Services Pro\AB_testing_project_V1"</div>
+                </div>
+
+                <div id="mac-local" class="tab-content">
+                    <div class="command">cd ~/AB_testing_project_V1</div>
+                </div>
+            </div>
+
+            <h3>Étape 2 : Vérification de la Structure</h3>
+            <div class="command">dir  # Windows</div>
+            <div class="command">ls -la  # macOS/Linux</div>
+
+            <div class="alert alert-success">
+                <strong>✅ Vous devriez voir :</strong> api/, scripts/, frontend/, docker-compose.yml, requirements.txt, etc.
+            </div>
+
+            <h3>Étape 3 : Configuration de l'Environnement</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Créer l'environnement virtuel Python</strong>
+                <pre><code># Windows
+python -m venv venv
+venv\Scripts\activate
+
+# macOS/Linux
+python3 -m venv venv
+source venv/bin/activate</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Installer les dépendances</strong>
+                <div class="command">pip install --upgrade pip</div>
+                <div class="command">pip install -r requirements.txt</div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Configurer les variables d'environnement</strong>
+                <pre><code># Copier le fichier exemple
+copy .env.example .env  # Windows
+cp .env.example .env    # macOS/Linux
+
+# Éditer .env
+notepad .env  # Windows
+nano .env     # Linux
+code .env     # VS Code</code></pre>
+
+                <div class="alert alert-warning">
+                    <strong>⚠️ Important :</strong> Modifier les valeurs suivantes dans .env :
+                    <ul>
+                        <li><code>SECRET_KEY</code> : Générer une clé sécurisée</li>
+                        <li><code>POSTGRES_PASSWORD</code> : Choisir un mot de passe fort</li>
+                        <li><code>REDIS_PASSWORD</code> : Choisir un mot de passe</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Étape 4 : Test Local (Sans Docker)</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Lancer l'API</strong>
+                <pre><code>cd api
+uvicorn api_fastapi:app --reload --host 0.0.0.0 --port 8000</code></pre>
+                <p>Accès : <a href="http://localhost:8000/docs">http://localhost:8000/docs</a></p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Lancer le Frontend (terminal séparé)</strong>
+                <pre><code>cd frontend
+python -m http.server 3000</code></pre>
+                <p>Accès : <a href="http://localhost:3000">http://localhost:3000</a></p>
+            </div>
+        </section>
+
+        <!-- SECTION 2: GITHUB -->
+        <section id="github" class="section">
+            <h2>🐙 Déploiement sur GitHub</h2>
+
+            <div class="alert alert-info">
+                <strong>📍 Repository cible :</strong> <code>https://github.com/ndaosaer/Projet_AB_testing</code>
+            </div>
+
+            <h3>Étape 1 : Initialiser Git (si pas déjà fait)</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Vérifier si Git est initialisé</strong>
+                <div class="command">git status</div>
+                <p>Si erreur "not a git repository", initialiser :</p>
+                <div class="command">git init</div>
+            </div>
+
+            <h3>Étape 2 : Configurer Git</h3>
+
+            <pre><code>git config --global user.name "Votre Nom"
+git config --global user.email "votre.email@example.com"</code></pre>
+
+            <h3>Étape 3 : Créer un .gitignore</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Créer le fichier .gitignore</strong>
+                <pre><code># .gitignore
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+*.log
+*.db
+.DS_Store
+node_modules/
+*.aux
+*.out
+*.pdf
+.vscode/
+.idea/</code></pre>
+            </div>
+
+            <h3>Étape 4 : Commit Initial</h3>
+
+            <pre><code># Ajouter tous les fichiers
+git add .
+
+# Créer le commit
+git commit -m "Initial commit: A/B Testing Platform v2.0"
+
+# Vérifier
+git log</code></pre>
+
+            <h3>Étape 5 : Connexion au Repository GitHub</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Ajouter le remote</strong>
+                <div class="command">git remote add origin https://github.com/ndaosaer/Projet_AB_testing.git</div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Vérifier le remote</strong>
+                <div class="command">git remote -v</div>
+            </div>
+
+            <h3>Étape 6 : Push vers GitHub</h3>
+
+            <div class="tab-container">
+                <div class="tabs">
+                    <button class="tab-button active" onclick="showTab('github-https')">HTTPS</button>
+                    <button class="tab-button" onclick="showTab('github-ssh')">SSH</button>
+                </div>
+
+                <div id="github-https" class="tab-content active">
+                    <h4>Push via HTTPS</h4>
+                    
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <strong>Créer un Personal Access Token</strong>
+                        <ol>
+                            <li>Aller sur GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic)</li>
+                            <li>Cliquer "Generate new token (classic)"</li>
+                            <li>Cocher <code>repo</code> (accès complet aux repositories)</li>
+                            <li>Générer et copier le token</li>
+                        </ol>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <strong>Push avec authentification</strong>
+                        <pre><code>git branch -M main
+git push -u origin main
+
+# Entrer username: ndaosaer
+# Entrer password: [votre_token_PAT]</code></pre>
+                    </div>
+                </div>
+
+                <div id="github-ssh" class="tab-content">
+                    <h4>Push via SSH (Recommandé)</h4>
+                    
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <strong>Générer une clé SSH</strong>
+                        <div class="command">ssh-keygen -t ed25519 -C "votre.email@example.com"</div>
+                        <p>Appuyer Enter pour accepter le chemin par défaut</p>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <strong>Copier la clé publique</strong>
+                        <pre><code># Windows
+type %USERPROFILE%\.ssh\id_ed25519.pub
+
+# macOS/Linux
+cat ~/.ssh/id_ed25519.pub</code></pre>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <strong>Ajouter la clé sur GitHub</strong>
+                        <ol>
+                            <li>GitHub → Settings → SSH and GPG keys → New SSH key</li>
+                            <li>Coller la clé publique</li>
+                            <li>Sauvegarder</li>
+                        </ol>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <strong>Changer le remote en SSH</strong>
+                        <pre><code>git remote set-url origin git@github.com:ndaosaer/Projet_AB_testing.git
+git push -u origin main</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-success">
+                <strong>✅ Succès !</strong> Votre code est maintenant sur GitHub : 
+                <a href="https://github.com/ndaosaer/Projet_AB_testing">https://github.com/ndaosaer/Projet_AB_testing</a>
+            </div>
+
+            <h3>Workflow Git pour les Futures Modifications</h3>
+
+            <pre><code># 1. Vérifier les changements
+git status
+
+# 2. Ajouter les fichiers modifiés
+git add .
+
+# 3. Créer un commit
+git commit -m "Description des modifications"
+
+# 4. Push vers GitHub
+git push origin main</code></pre>
+        </section>
+
+        <!-- SECTION 3: DOCKER LOCAL -->
+        <section id="docker" class="section">
+            <h2>🐳 Déploiement Docker Local</h2>
+
+            <div class="alert alert-info">
+                <strong>ℹ️ Avantage Docker :</strong> Tous les services (API, PostgreSQL, Redis, etc.) en un seul commande !
+            </div>
+
+            <h3>Étape 1 : Vérification Docker</h3>
+
+            <div class="command">docker --version</div>
+            <div class="command">docker-compose --version</div>
+
+            <h3>Étape 2 : Configuration</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Vérifier docker-compose.yml</strong>
+                <p>Le fichier doit être à la racine du projet</p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Configurer .env</strong>
+                <pre><code># Valeurs minimales requises
+SECRET_KEY=votre-cle-secrete-min-32-caracteres
+POSTGRES_PASSWORD=votre_password_secure
+DATABASE_URL=postgresql://abtesting:votre_password_secure@postgres:5432/abtesting_db</code></pre>
+            </div>
+
+            <h3>Étape 3 : Lancement des Services</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Build et démarrage</strong>
+                <div class="command">docker-compose up -d --build</div>
+                <p>Le flag <code>-d</code> lance en arrière-plan (detached mode)</p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Vérifier le statut</strong>
+                <div class="command">docker-compose ps</div>
+            </div>
+
+            <h3>Étape 4 : Accès aux Services</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>URL</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Frontend</strong></td>
+                        <td><a href="http://localhost:3000">http://localhost:3000</a></td>
+                        <td>Interface utilisateur</td>
+                    </tr>
+                    <tr>
+                        <td><strong>API</strong></td>
+                        <td><a href="http://localhost:8000">http://localhost:8000</a></td>
+                        <td>API REST</td>
+                    </tr>
+                    <tr>
+                        <td><strong>API Docs</strong></td>
+                        <td><a href="http://localhost:8000/docs">http://localhost:8000/docs</a></td>
+                        <td>Swagger UI</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Grafana</strong></td>
+                        <td><a href="http://localhost:3001">http://localhost:3001</a></td>
+                        <td>Monitoring (admin/admin)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Prometheus</strong></td>
+                        <td><a href="http://localhost:9090">http://localhost:9090</a></td>
+                        <td>Métriques</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Commandes Docker Utiles</h3>
+
+            <pre><code># Voir les logs
+docker-compose logs -f
+
+# Logs d'un service spécifique
+docker-compose logs -f api
+
+# Redémarrer un service
+docker-compose restart api
+
+# Arrêter tous les services
+docker-compose down
+
+# Arrêter ET supprimer les volumes (⚠️ perte de données)
+docker-compose down -v
+
+# Reconstruire après modifications
+docker-compose up -d --build
+
+# Accéder au shell d'un container
+docker-compose exec api bash</code></pre>
+        </section>
+
+        <!-- SECTION 4: AWS -->
+        <section id="aws" class="section">
+            <h2>☁️ Déploiement sur AWS (Amazon Web Services)</h2>
+
+            <div class="cloud-provider">
+                <h3>🎯 Architecture AWS Recommandée</h3>
+                <div class="architecture-diagram">
+                    <pre style="text-align: left; font-size: 0.85em;">
+┌─────────────────────────────────────────────────────────┐
+│                    Route 53 (DNS)                        │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────────┐
+│            CloudFront (CDN) + SSL/TLS                    │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────────┐
+│         Application Load Balancer (ALB)                  │
+└──────────┬───────────────────────┬──────────────────────┘
+           │                       │
+┌──────────▼──────────┐   ┌───────▼──────────┐
+│   ECS Fargate       │   │  ECS Fargate     │
+│   (API Container)   │   │  (Frontend)      │
+└──────────┬──────────┘   └──────────────────┘
+           │
+┌──────────▼──────────────────────────────────────────────┐
+│  RDS PostgreSQL  │  ElastiCache Redis  │  S3 Storage   │
+└─────────────────────────────────────────────────────────┘
+                    </pre>
+                </div>
+            </div>
+
+            <h3>Option 1 : AWS ECS avec Fargate (Recommandé - Sans serveur)</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Prérequis AWS</strong>
+                <ul class="checklist">
+                    <li>Compte AWS actif</li>
+                    <li>AWS CLI installé</li>
+                    <li>Permissions IAM appropriées</li>
+                    <li>Carte de crédit enregistrée</li>
+                </ul>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Installation AWS CLI</strong>
+                
+                <div class="tab-container">
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('aws-cli-windows')">Windows</button>
+                        <button class="tab-button" onclick="showTab('aws-cli-mac')">macOS</button>
+                        <button class="tab-button" onclick="showTab('aws-cli-linux')">Linux</button>
+                    </div>
+
+                    <div id="aws-cli-windows" class="tab-content active">
+                        <p>Télécharger depuis : <a href="https://aws.amazon.com/cli/">https://aws.amazon.com/cli/</a></p>
+                        <p>Ou via Chocolatey :</p>
+                        <div class="command">choco install awscli</div>
+                    </div>
+
+                    <div id="aws-cli-mac" class="tab-content">
+                        <div class="command">brew install awscli</div>
+                    </div>
+
+                    <div id="aws-cli-linux" class="tab-content">
+                        <pre><code>curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip awscliv2.zip
+sudo ./aws/install</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Configuration AWS CLI</strong>
+                <div class="command">aws configure</div>
+                <pre><code>AWS Access Key ID: [Votre_Access_Key]
+AWS Secret Access Key: [Votre_Secret_Key]
+Default region name: us-east-1
+Default output format: json</code></pre>
+
+                <div class="alert alert-info">
+                    Pour obtenir les clés d'accès : AWS Console → IAM → Users → Security credentials → Create access key
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>Créer un ECR Repository (Container Registry)</strong>
+                <pre><code># Créer le repository
+aws ecr create-repository --repository-name abtesting-api --region us-east-1
+
+# Récupérer l'URI du repository
+aws ecr describe-repositories --repository-names abtesting-api</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">5</span>
+                <strong>Build et Push de l'Image Docker</strong>
+                <pre><code># Login vers ECR
+aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin [ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com
+
+# Build l'image
+docker build -t abtesting-api .
+
+# Tag l'image
+docker tag abtesting-api:latest [ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/abtesting-api:latest
+
+# Push vers ECR
+docker push [ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/abtesting-api:latest</code></pre>
+
+                <div class="alert alert-warning">
+                    Remplacer <code>[ACCOUNT_ID]</code> par votre numéro de compte AWS (12 chiffres)
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">6</span>
+                <strong>Créer la Base de Données RDS</strong>
+                <ol>
+                    <li>AWS Console → RDS → Create database</li>
+                    <li>Choisir PostgreSQL</li>
+                    <li>Template : Free tier (pour démarrer) ou Production</li>
+                    <li>DB instance identifier : <code>abtesting-db</code></li>
+                    <li>Master username : <code>abtesting</code></li>
+                    <li>Master password : Choisir un mot de passe fort</li>
+                    <li>Instance class : db.t3.micro (free tier) ou plus</li>
+                    <li>Storage : 20GB SSD</li>
+                    <li>Publicly accessible : No</li>
+                    <li>Create database</li>
+                </ol>
+
+                <div class="alert alert-success">
+                    Noter l'endpoint de la base (format: xxx.xxx.region.rds.amazonaws.com)
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">7</span>
+                <strong>Créer ElastiCache Redis</strong>
+                <ol>
+                    <li>AWS Console → ElastiCache → Redis clusters → Create</li>
+                    <li>Cluster mode : Disabled</li>
+                    <li>Name : <code>abtesting-redis</code></li>
+                    <li>Engine version : 7.0 ou latest</li>
+                    <li>Node type : cache.t3.micro (free tier eligible)</li>
+                    <li>Number of replicas : 0 (pour free tier)</li>
+                    <li>Create</li>
+                </ol>
+            </div>
+
+            <div class="step">
+                <span class="step-number">8</span>
+                <strong>Créer un Cluster ECS</strong>
+                <ol>
+                    <li>AWS Console → ECS → Clusters → Create cluster</li>
+                    <li>Cluster name : <code>abtesting-cluster</code></li>
+                    <li>Infrastructure : AWS Fargate (serverless)</li>
+                    <li>Create</li>
+                </ol>
+            </div>
+
+            <div class="step">
+                <span class="step-number">9</span>
+                <strong>Créer une Task Definition</strong>
+                <ol>
+                    <li>ECS → Task definitions → Create new task definition</li>
+                    <li>Task definition family : <code>abtesting-task</code></li>
+                    <li>Launch type : Fargate</li>
+                    <li>Task memory : 2GB</li>
+                    <li>Task CPU : 1 vCPU</li>
+                    <li>Container definitions → Add container :
+                        <ul>
+                            <li>Container name : <code>abtesting-api</code></li>
+                            <li>Image : <code>[ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/abtesting-api:latest</code></li>
+                            <li>Port mappings : 8000</li>
+                            <li>Environment variables :
+                                <ul>
+                                    <li>SECRET_KEY : votre-clé-sécurisée</li>
+                                    <li>DATABASE_URL : postgresql://user:pass@rds-endpoint:5432/db</li>
+                                    <li>REDIS_URL : redis://elasticache-endpoint:6379</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>Create</li>
+                </ol>
+            </div>
+
+            <div class="step">
+                <span class="step-number">10</span>
+                <strong>Créer un Service ECS</strong>
+                <ol>
+                    <li>Dans votre cluster → Services → Create</li>
+                    <li>Launch type : Fargate</li>
+                    <li>Task definition : abtesting-task</li>
+                    <li>Service name : <code>abtesting-service</code></li>
+                    <li>Number of tasks : 2 (pour redondance)</li>
+                    <li>Load balancer : Application Load Balancer
+                        <ul>
+                            <li>Create new load balancer</li>
+                            <li>Listener : HTTP:80 et HTTPS:443</li>
+                            <li>Target group : abtesting-tg</li>
+                        </ul>
+                    </li>
+                    <li>Create service</li>
+                </ol>
+            </div>
+
+            <div class="step">
+                <span class="step-number">11</span>
+                <strong>Configurer le Domaine (Route 53)</strong>
+                <ol>
+                    <li>Route 53 → Hosted zones → Create hosted zone</li>
+                    <li>Domain name : <code>votre-domaine.com</code></li>
+                    <li>Create record :
+                        <ul>
+                            <li>Record type : A</li>
+                            <li>Alias : Yes</li>
+                            <li>Route traffic to : ALB</li>
+                            <li>Select your load balancer</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <div class="step">
+                <span class="step-number">12</span>
+                <strong>Configurer SSL/TLS (Certificate Manager)</strong>
+                <ol>
+                    <li>AWS Certificate Manager → Request certificate</li>
+                    <li>Request a public certificate</li>
+                    <li>Domain names : <code>votre-domaine.com</code>, <code>*.votre-domaine.com</code></li>
+                    <li>Validation method : DNS validation</li>
+                    <li>Request</li>
+                    <li>Créer les enregistrements DNS dans Route 53</li>
+                    <li>Attendre validation (~5-30 min)</li>
+                    <li>Aller au Load Balancer → Listeners → Add HTTPS:443</li>
+                    <li>Sélectionner le certificat ACM</li>
+                </ol>
+            </div>
+
+            <div class="alert alert-success">
+                <strong>🎉 Déploiement AWS Terminé !</strong><br>
+                Votre application est accessible via : <code>https://votre-domaine.com</code>
+            </div>
+
+            <h3>Monitoring AWS</h3>
+            <ul class="checklist">
+                <li>CloudWatch → Logs → Voir les logs de l'application</li>
+                <li>CloudWatch → Metrics → CPU, Memory, Requests</li>
+                <li>CloudWatch → Alarms → Configurer des alertes</li>
+            </ul>
+
+            <h3>Coûts AWS Estimés (région us-east-1)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Configuration</th>
+                        <th>Prix/mois (USD)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>ECS Fargate</td>
+                        <td>2 tâches × 1vCPU, 2GB</td>
+                        <td>~$25</td>
+                    </tr>
+                    <tr>
+                        <td>RDS PostgreSQL</td>
+                        <td>db.t3.micro, 20GB</td>
+                        <td>~$15</td>
+                    </tr>
+                    <tr>
+                        <td>ElastiCache Redis</td>
+                        <td>cache.t3.micro</td>
+                        <td>~$12</td>
+                    </tr>
+                    <tr>
+                        <td>ALB</td>
+                        <td>1 load balancer</td>
+                        <td>~$16</td>
+                    </tr>
+                    <tr>
+                        <td>Route 53</td>
+                        <td>1 hosted zone</td>
+                        <td>$0.50</td>
+                    </tr>
+                    <tr>
+                        <td><strong>TOTAL</strong></td>
+                        <td></td>
+                        <td><strong>~$68.50</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="alert alert-info">
+                💡 <strong>Free Tier :</strong> Les nouveaux comptes AWS bénéficient de 12 mois de services gratuits limités.
+            </div>
+        </section>
+
+        <!-- SECTION 5: AZURE -->
+        <section id="azure" class="section">
+            <h2>☁️ Déploiement sur Microsoft Azure</h2>
+
+            <div class="cloud-provider">
+                <h3>🎯 Architecture Azure Recommandée</h3>
+                <div class="architecture-diagram">
+                    <pre style="text-align: left; font-size: 0.85em;">
+┌─────────────────────────────────────────────────────────┐
+│              Azure Front Door (CDN + SSL)                │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────────┐
+│         Azure Container Instances (ACI)                  │
+│              ou Azure App Service                        │
+└──────────┬───────────────────────┬──────────────────────┘
+           │                       │
+┌──────────▼──────────┐   ┌───────▼──────────┐
+│  Azure Database     │   │  Azure Cache     │
+│  for PostgreSQL     │   │  for Redis       │
+└─────────────────────┘   └──────────────────┘
+                    </pre>
+                </div>
+            </div>
+
+            <h3>Option 1 : Azure Container Instances (Simple et Rapide)</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Installation Azure CLI</strong>
+                
+                <div class="tab-container">
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('azure-cli-windows')">Windows</button>
+                        <button class="tab-button" onclick="showTab('azure-cli-mac')">macOS</button>
+                        <button class="tab-button" onclick="showTab('azure-cli-linux')">Linux</button>
+                    </div>
+
+                    <div id="azure-cli-windows" class="tab-content active">
+                        <p>Télécharger : <a href="https://aka.ms/installazurecliwindows">https://aka.ms/installazurecliwindows</a></p>
+                        <p>Ou via PowerShell :</p>
+                        <div class="command">Invoke-WebRequest -Uri https://aka.ms/installazurecliwindows -OutFile .\AzureCLI.msi; Start-Process msiexec.exe -Wait -ArgumentList '/I AzureCLI.msi /quiet'</div>
+                    </div>
+
+                    <div id="azure-cli-mac" class="tab-content">
+                        <div class="command">brew update && brew install azure-cli</div>
+                    </div>
+
+                    <div id="azure-cli-linux" class="tab-content">
+                        <div class="command">curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Login Azure</strong>
+                <div class="command">az login</div>
+                <p>Une fenêtre de navigateur s'ouvrira pour l'authentification</p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Créer un Resource Group</strong>
+                <div class="command">az group create --name abtesting-rg --location eastus</div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>Créer Azure Container Registry (ACR)</strong>
+                <pre><code># Créer le registry
+az acr create --resource-group abtesting-rg --name abtestingacr --sku Basic
+
+# Login au registry
+az acr login --name abtestingacr</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">5</span>
+                <strong>Build et Push l'Image</strong>
+                <pre><code># Build et push directement vers ACR
+az acr build --registry abtestingacr --image abtesting-api:v1 .
+
+# Ou build localement puis push
+docker build -t abtesting-api:v1 .
+docker tag abtesting-api:v1 abtestingacr.azurecr.io/abtesting-api:v1
+docker push abtestingacr.azurecr.io/abtesting-api:v1</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">6</span>
+                <strong>Créer Azure Database for PostgreSQL</strong>
+                <pre><code># Créer le serveur PostgreSQL
+az postgres flexible-server create \
+  --resource-group abtesting-rg \
+  --name abtesting-postgres \
+  --location eastus \
+  --admin-user abtesting \
+  --admin-password VotreMotDePasse123! \
+  --sku-name Standard_B1ms \
+  --tier Burstable \
+  --storage-size 32 \
+  --version 14
+
+# Créer la base de données
+az postgres flexible-server db create \
+  --resource-group abtesting-rg \
+  --server-name abtesting-postgres \
+  --database-name abtesting_db</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">7</span>
+                <strong>Créer Azure Cache for Redis</strong>
+                <pre><code>az redis create \
+  --resource-group abtesting-rg \
+  --name abtesting-redis \
+  --location eastus \
+  --sku Basic \
+  --vm-size c0</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">8</span>
+                <strong>Déployer avec Container Instances</strong>
+                <pre><code># Récupérer les credentials ACR
+ACR_USERNAME=$(az acr credential show --name abtestingacr --query username -o tsv)
+ACR_PASSWORD=$(az acr credential show --name abtestingacr --query passwords[0].value -o tsv)
+
+# Déployer le container
+az container create \
+  --resource-group abtesting-rg \
+  --name abtesting-api \
+  --image abtestingacr.azurecr.io/abtesting-api:v1 \
+  --cpu 1 \
+  --memory 2 \
+  --registry-login-server abtestingacr.azurecr.io \
+  --registry-username $ACR_USERNAME \
+  --registry-password $ACR_PASSWORD \
+  --dns-name-label abtesting-api-unique \
+  --ports 8000 \
+  --environment-variables \
+    SECRET_KEY=votre-cle-secrete \
+    DATABASE_URL=postgresql://abtesting:VotreMotDePasse123!@abtesting-postgres.postgres.database.azure.com/abtesting_db \
+    REDIS_URL=redis://abtesting-redis.redis.cache.windows.net:6380?ssl=true</code></pre>
+
+                <div class="alert alert-warning">
+                    ⚠️ Remplacer <code>abtesting-api-unique</code> par un nom DNS unique globalement
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">9</span>
+                <strong>Vérifier le Déploiement</strong>
+                <div class="command">az container show --resource-group abtesting-rg --name abtesting-api --query instanceView.state</div>
+                <p>Accès : <code>http://abtesting-api-unique.eastus.azurecontainer.io:8000</code></p>
+            </div>
+
+            <h3>Option 2 : Azure App Service (PaaS)</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Créer un App Service Plan</strong>
+                <div class="command">az appservice plan create --name abtesting-plan --resource-group abtesting-rg --sku B1 --is-linux</div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Créer une Web App</strong>
+                <pre><code>az webapp create \
+  --resource-group abtesting-rg \
+  --plan abtesting-plan \
+  --name abtesting-webapp-unique \
+  --deployment-container-image-name abtestingacr.azurecr.io/abtesting-api:v1</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Configurer les Variables d'Environnement</strong>
+                <pre><code>az webapp config appsettings set \
+  --resource-group abtesting-rg \
+  --name abtesting-webapp-unique \
+  --settings \
+    SECRET_KEY=votre-cle \
+    DATABASE_URL=postgresql://... \
+    REDIS_URL=redis://...</code></pre>
+            </div>
+
+            <div class="alert alert-success">
+                <strong>🎉 Déploiement Azure Terminé !</strong><br>
+                Accès : <code>https://abtesting-webapp-unique.azurewebsites.net</code>
+            </div>
+
+            <h3>Coûts Azure Estimés</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Configuration</th>
+                        <th>Prix/mois (USD)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Container Instances</td>
+                        <td>1 vCPU, 2GB</td>
+                        <td>~$35</td>
+                    </tr>
+                    <tr>
+                        <td>PostgreSQL Flexible</td>
+                        <td>Burstable B1ms</td>
+                        <td>~$20</td>
+                    </tr>
+                    <tr>
+                        <td>Redis Cache</td>
+                        <td>Basic C0</td>
+                        <td>~$16</td>
+                    </tr>
+                    <tr>
+                        <td><strong>TOTAL</strong></td>
+                        <td></td>
+                        <td><strong>~$71</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- SECTION 6: GCP -->
+        <section id="gcp" class="section">
+            <h2>☁️ Déploiement sur Google Cloud Platform (GCP)</h2>
+
+            <div class="cloud-provider">
+                <h3>🎯 Architecture GCP Recommandée</h3>
+                <div class="architecture-diagram">
+                    <pre style="text-align: left; font-size: 0.85em;">
+┌─────────────────────────────────────────────────────────┐
+│            Cloud Load Balancing + Cloud CDN              │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────────┐
+│               Cloud Run (Serverless)                     │
+│            ou Google Kubernetes Engine                   │
+└──────────┬───────────────────────┬──────────────────────┘
+           │                       │
+┌──────────▼──────────┐   ┌───────▼──────────┐
+│   Cloud SQL         │   │  Memorystore     │
+│   (PostgreSQL)      │   │  (Redis)         │
+└─────────────────────┘   └──────────────────┘
+                    </pre>
+                </div>
+            </div>
+
+            <h3>Option 1 : Cloud Run (Serverless - Recommandé)</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Installation Google Cloud SDK</strong>
+                
+                <div class="tab-container">
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('gcp-cli-windows')">Windows</button>
+                        <button class="tab-button" onclick="showTab('gcp-cli-mac')">macOS</button>
+                        <button class="tab-button" onclick="showTab('gcp-cli-linux')">Linux</button>
+                    </div>
+
+                    <div id="gcp-cli-windows" class="tab-content active">
+                        <p>Télécharger : <a href="https://cloud.google.com/sdk/docs/install">https://cloud.google.com/sdk/docs/install</a></p>
+                    </div>
+
+                    <div id="gcp-cli-mac" class="tab-content">
+                        <div class="command">brew install --cask google-cloud-sdk</div>
+                    </div>
+
+                    <div id="gcp-cli-linux" class="tab-content">
+                        <pre><code>curl https://sdk.cloud.google.com | bash
+exec -l $SHELL
+gcloud init</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Initialisation et Authentification</strong>
+                <div class="command">gcloud init</div>
+                <div class="command">gcloud auth login</div>
+                <pre><code># Créer un projet (ou utiliser existant)
+gcloud projects create abtesting-project --name="A/B Testing Platform"
+
+# Définir le projet actif
+gcloud config set project abtesting-project
+
+# Activer les APIs nécessaires
+gcloud services enable run.googleapis.com
+gcloud services enable sql-component.googleapis.com
+gcloud services enable sqladmin.googleapis.com
+gcloud services enable redis.googleapis.com</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Build et Push vers Container Registry</strong>
+                <pre><code># Configurer Docker pour GCR
+gcloud auth configure-docker
+
+# Build l'image
+docker build -t gcr.io/abtesting-project/abtesting-api:v1 .
+
+# Push vers GCR
+docker push gcr.io/abtesting-project/abtesting-api:v1</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>Créer Cloud SQL (PostgreSQL)</strong>
+                <pre><code># Créer l'instance
+gcloud sql instances create abtesting-postgres \
+  --database-version=POSTGRES_14 \
+  --tier=db-f1-micro \
+  --region=us-central1
+
+# Créer la base de données
+gcloud sql databases create abtesting_db --instance=abtesting-postgres
+
+# Créer un utilisateur
+gcloud sql users create abtesting \
+  --instance=abtesting-postgres \
+  --password=VotreMotDePasse123!</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">5</span>
+                <strong>Créer Memorystore (Redis)</strong>
+                <div class="command">gcloud redis instances create abtesting-redis --size=1 --region=us-central1 --tier=basic</div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">6</span>
+                <strong>Déployer sur Cloud Run</strong>
+                <pre><code># Obtenir l'IP de connexion Cloud SQL
+SQL_CONNECTION=$(gcloud sql instances describe abtesting-postgres --format='value(connectionName)')
+
+# Déployer
+gcloud run deploy abtesting-api \
+  --image gcr.io/abtesting-project/abtesting-api:v1 \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --add-cloudsql-instances $SQL_CONNECTION \
+  --set-env-vars "SECRET_KEY=votre-cle-secrete" \
+  --set-env-vars "DATABASE_URL=postgresql://abtesting:VotreMotDePasse123!@/abtesting_db?host=/cloudsql/$SQL_CONNECTION" \
+  --memory 2Gi \
+  --cpu 1</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">7</span>
+                <strong>Vérifier le Déploiement</strong>
+                <div class="command">gcloud run services describe abtesting-api --region us-central1</div>
+                <p>L'URL sera affichée, format : <code>https://abtesting-api-xxx-uc.a.run.app</code></p>
+            </div>
+
+            <h3>Domaine Personnalisé</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Mapper un Domaine</strong>
+                <pre><code>gcloud run domain-mappings create \
+  --service abtesting-api \
+  --domain votre-domaine.com \
+  --region us-central1</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Configurer le DNS</strong>
+                <p>Créer un enregistrement CNAME pointant vers <code>ghs.googlehosted.com</code></p>
+            </div>
+
+            <div class="alert alert-success">
+                <strong>🎉 Déploiement GCP Terminé !</strong><br>
+                Cloud Run gère automatiquement le scaling et le HTTPS !
+            </div>
+
+            <h3>Coûts GCP Estimés</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Configuration</th>
+                        <th>Prix/mois (USD)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Cloud Run</td>
+                        <td>1 vCPU, 2GB (pay-per-use)</td>
+                        <td>~$20-30</td>
+                    </tr>
+                    <tr>
+                        <td>Cloud SQL</td>
+                        <td>db-f1-micro</td>
+                        <td>~$7</td>
+                    </tr>
+                    <tr>
+                        <td>Memorystore Redis</td>
+                        <td>1GB Basic</td>
+                        <td>~$40</td>
+                    </tr>
+                    <tr>
+                        <td><strong>TOTAL</strong></td>
+                        <td></td>
+                        <td><strong>~$67-77</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="alert alert-info">
+                💡 <strong>Free Tier :</strong> GCP offre $300 de crédits gratuits pendant 90 jours pour nouveaux comptes.
+            </div>
+        </section>
+
+        <!-- SECTION 7: HEROKU -->
+        <section id="heroku" class="section">
+            <h2>☁️ Déploiement sur Heroku (Simple et Rapide)</h2>
+
+            <div class="alert alert-info">
+                <strong>🎯 Heroku :</strong> Idéal pour déploiement rapide sans configuration serveur complexe
+            </div>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Créer un Compte Heroku</strong>
+                <p>S'inscrire sur : <a href="https://signup.heroku.com/">https://signup.heroku.com/</a></p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Installer Heroku CLI</strong>
+                
+                <div class="tab-container">
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('heroku-cli-windows')">Windows</button>
+                        <button class="tab-button" onclick="showTab('heroku-cli-mac')">macOS</button>
+                        <button class="tab-button" onclick="showTab('heroku-cli-linux')">Linux</button>
+                    </div>
+
+                    <div id="heroku-cli-windows" class="tab-content active">
+                        <p>Télécharger : <a href="https://devcenter.heroku.com/articles/heroku-cli">https://devcenter.heroku.com/articles/heroku-cli</a></p>
+                    </div>
+
+                    <div id="heroku-cli-mac" class="tab-content">
+                        <div class="command">brew tap heroku/brew && brew install heroku</div>
+                    </div>
+
+                    <div id="heroku-cli-linux" class="tab-content">
+                        <div class="command">curl https://cli-assets.heroku.com/install.sh | sh</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Login Heroku</strong>
+                <div class="command">heroku login</div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>Créer une Application Heroku</strong>
+                <div class="command">heroku create abtesting-platform-unique</div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">5</span>
+                <strong>Créer un Procfile</strong>
+                <p>À la racine du projet, créer <code>Procfile</code> :</p>
+                <pre><code>web: uvicorn api.api_fastapi:app --host 0.0.0.0 --port $PORT</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">6</span>
+                <strong>Ajouter PostgreSQL</strong>
+                <div class="command">heroku addons:create heroku-postgresql:essential-0</div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">7</span>
+                <strong>Ajouter Redis</strong>
+                <div class="command">heroku addons:create heroku-redis:mini</div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">8</span>
+                <strong>Configurer les Variables d'Environnement</strong>
+                <pre><code>heroku config:set SECRET_KEY=votre-cle-secrete-32-chars
+heroku config:set ENVIRONMENT=production
+heroku config:set DEBUG=false</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">9</span>
+                <strong>Déployer via Git</strong>
+                <pre><code># S'assurer d'être sur la branche main
+git branch -M main
+
+# Push vers Heroku
+git push heroku main
+
+# Ou si vous voulez push depuis une autre branche
+git push heroku votre-branche:main</code></pre>
+            </div>
+
+            <div class="step">
+                <span class="step-number">10</span>
+                <strong>Ouvrir l'Application</strong>
+                <div class="command">heroku open</div>
+            </div>
+
+            <div class="alert alert-success">
+                <strong>🎉 Déploiement Heroku Terminé !</strong><br>
+                URL : <code>https://abtesting-platform-unique.herokuapp.com</code>
+            </div>
+
+            <h3>Commandes Heroku Utiles</h3>
+            <pre><code># Voir les logs
+heroku logs --tail
+
+# Accéder au shell
+heroku run bash
+
+# Vérifier les dynos
+heroku ps
+
+# Redémarrer l'app
+heroku restart
+
+# Informations sur l'app
+heroku info</code></pre>
+
+            <h3>Coûts Heroku</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Plan</th>
+                        <th>Prix/mois (USD)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Dyno</td>
+                        <td>Eco ($5 pour 1000h)</td>
+                        <td>$5</td>
+                    </tr>
+                    <tr>
+                        <td>PostgreSQL</td>
+                        <td>Essential 0</td>
+                        <td>$5</td>
+                    </tr>
+                    <tr>
+                        <td>Redis</td>
+                        <td>Mini</td>
+                        <td>$3</td>
+                    </tr>
+                    <tr>
+                        <td><strong>TOTAL</strong></td>
+                        <td></td>
+                        <td><strong>$13</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="alert alert-warning">
+                ⚠️ <strong>Note :</strong> Heroku a supprimé son plan gratuit en novembre 2022. Le plan Eco démarre à $5/mois.
+            </div>
+        </section>
+
+        <!-- SECTION 8: MONITORING -->
+        <section id="monitoring" class="section">
+            <h2>📊 Monitoring et Maintenance</h2>
+
+            <h3>Configuration Prometheus + Grafana</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Accès Grafana</strong>
+                <p>URL : <code>http://localhost:3001</code> (Docker local)</p>
+                <p>Login par défaut : <code>admin</code> / <code>admin</code></p>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Ajouter Prometheus comme Data Source</strong>
+                <ol>
+                    <li>Configuration → Data Sources → Add data source</li>
+                    <li>Sélectionner Prometheus</li>
+                    <li>URL : <code>http://prometheus:9090</code></li>
+                    <li>Save & Test</li>
+                </ol>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Importer des Dashboards</strong>
+                <ol>
+                    <li>Dashboards → Import</li>
+                    <li>ID Grafana.com : <code>1860</code> (Node Exporter)</li>
+                    <li>Import</li>
+                </ol>
+            </div>
+
+            <h3>Métriques Clés à Surveiller</h3>
+
+            <ul class="checklist">
+                <li>Taux de requêtes par seconde (RPS)</li>
+                <li>Latence (P50, P95, P99)</li>
+                <li>Taux d'erreur (5xx)</li>
+                <li>Utilisation CPU/RAM</li>
+                <li>Connexions base de données</li>
+                <li>Cache hit ratio (Redis)</li>
+            </ul>
+
+            <h3>Alertes Recommandées</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Métrique</th>
+                        <th>Seuil</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>CPU > 80%</td>
+                        <td>5 minutes</td>
+                        <td>Scaler horizontalement</td>
+                    </tr>
+                    <tr>
+                        <td>RAM > 90%</td>
+                        <td>2 minutes</td>
+                        <td>Redémarrer ou scaler</td>
+                    </tr>
+                    <tr>
+                        <td>Erreurs 5xx > 1%</td>
+                        <td>1 minute</td>
+                        <td>Vérifier logs</td>
+                    </tr>
+                    <tr>
+                        <td>Latence P95 > 500ms</td>
+                        <td>5 minutes</td>
+                        <td>Optimiser ou scaler</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Backup et Récupération</h3>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Backup PostgreSQL</strong>
+                <pre><code># Backup local
+docker-compose exec postgres pg_dump -U abtesting abtesting_db > backup_$(date +%Y%m%d).sql
+
+# Restore
+docker-compose exec -T postgres psql -U abtesting abtesting_db < backup_20260214.sql
+
+# Backup AWS RDS (automatique)
+# Se configure dans RDS Console → Automated backups
+
+# Backup Azure
+az postgres flexible-server backup create \
+  --resource-group abtesting-rg \
+  --name abtesting-postgres</code></pre>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="section" style="text-align: center; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white;">
+            <h3>🎉 Félicitations !</h3>
+            <p>Vous avez maintenant toutes les clés pour déployer votre plateforme A/B Testing sur n'importe quelle infrastructure !</p>
+            <br>
+            <p><strong>Besoin d'aide ?</strong></p>
+            <ul style="list-style: none; padding: 0;">
+                <li>📧 Email : support@abtesting-platform.com</li>
+                <li>🐙 GitHub : <a href="https://github.com/ndaosaer/Projet_AB_testing" style="color: white;">github.com/ndaosaer/Projet_AB_testing</a></li>
+                <li>📚 Documentation : Voir README.md</li>
+            </ul>
+        </footer>
+    </div>
+
+    <script>
+        // Fonction pour afficher les tabs
+        function showTab(tabId) {
+            // Cacher tous les contenus
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Désactiver tous les boutons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Afficher le contenu sélectionné
+            document.getElementById(tabId).classList.add('active');
+            
+            // Activer le bouton cliqué
+            event.target.classList.add('active');
+        }
+
+        // Smooth scroll pour les liens de navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Highlight du code au survol
+        document.querySelectorAll('pre code, .command').forEach(block => {
+            block.addEventListener('click', function() {
+                const selection = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(this);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                
+                // Copier dans le presse-papier
+                navigator.clipboard.writeText(this.textContent);
+                
+                // Feedback visuel
+                const original = this.style.background;
+                this.style.background = '#10b981';
+                setTimeout(() => {
+                    this.style.background = original;
+                }, 200);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Core API
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
+
+# Authentication
+python-jose[cryptography]
+passlib[bcrypt]
+python-dotenv
+
+# Database
+sqlalchemy
+redis
+
+# Data Science
+pandas
+numpy
+scipy
+scikit-learn
+
+# Visualisation
+matplotlib
+seaborn
+plotly
+
+# Statistics
+statsmodels
+
+# Reports
+reportlab
+
+# HTTP
+requests
+httpx
+
+# Monitoring
+prometheus-client

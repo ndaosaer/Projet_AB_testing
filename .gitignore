@@ -1,0 +1,387 @@
+# ============================================================================
+# .gitignore - Projet A/B Testing Enterprise
+# ============================================================================
+
+# ============================================================================
+# Environnements Python
+# ============================================================================
+venv/
+env/
+ENV/
+.venv/
+.env/
+*.virtualenv
+
+# ============================================================================
+# Fichiers de configuration sensibles
+# ============================================================================
+.env
+.env.local
+.env.*.local
+*.env
+
+# Secrets et credentials
+secrets/
+*.pem
+*.key
+*.crt
+config/secrets.yaml
+kaggle.json
+
+# ============================================================================
+# Python
+# ============================================================================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# poetry
+poetry.lock
+
+# pdm
+.pdm.toml
+.pdm-python
+.pdm-build/
+
+# PEP 582
+__pypackages__/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# ============================================================================
+# IDEs et Éditeurs
+# ============================================================================
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+
+# Eclipse
+.project
+.pydevproject
+.settings/
+
+# NetBeans
+nbproject/
+
+# ============================================================================
+# Système d'exploitation
+# ============================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# ============================================================================
+# Docker
+# ============================================================================
+# Docker volumes et données persistantes
+docker-compose.override.yml
+.dockerignore
+*.log
+
+# ============================================================================
+# Base de données
+# ============================================================================
+*.db
+*.sqlite
+*.sqlite3
+db.sqlite3
+db.sqlite3-journal
+*.db-shm
+*.db-wal
+
+# PostgreSQL
+*.sql
+*.dump
+
+# ============================================================================
+# Logs et données temporaires
+# ============================================================================
+logs/
+*.log
+log/
+tmp/
+temp/
+*.tmp
+
+# ============================================================================
+# Données et fichiers générés
+# ============================================================================
+# Données locales
+data/raw/
+data/processed/
+data/external/
+data/interim/
+data/*.csv
+data/*.xlsx
+data/*.json
+
+# Ne pas ignorer les exemples de données
+!data/examples/
+!data/sample/
+
+# Rapports générés
+reports/*.pdf
+reports/*.html
+reports/*.txt
+!reports/.gitkeep
+
+# Visualisations générées
+visualizations/*.png
+visualizations/*.jpg
+visualizations/*.svg
+!visualizations/.gitkeep
+
+# Modèles ML
+models/
+*.pkl
+*.h5
+*.pt
+*.pth
+*.onnx
+
+# ============================================================================
+# Monitoring et métriques
+# ============================================================================
+# Prometheus
+prometheus_data/
+*.metrics
+
+# Grafana
+grafana_data/
+
+# ============================================================================
+# Documentation générée
+# ============================================================================
+docs/_build/
+docs/_static/
+docs/_templates/
+*.pdf
+!docs/source/*.pdf
+
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.bcf
+*.run.xml
+
+# ============================================================================
+# Archives et backups
+# ============================================================================
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+backup/
+backups/
+*.backup
+*.bak
+*~.nib
+
+# ============================================================================
+# Node.js (si frontend JavaScript)
+# ============================================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+.npm
+.yarn
+
+# ============================================================================
+# Variables d'environnement spécifiques
+# ============================================================================
+# AWS
+.aws/
+*.aws
+
+# Google Cloud
+gcloud/
+*.gcloud
+
+# Azure
+.azure/
+
+# ============================================================================
+# Certificats SSL
+# ============================================================================
+*.pem
+*.crt
+*.key
+*.p12
+*.pfx
+ssl/
+
+# ============================================================================
+# Fichiers de cache
+# ============================================================================
+.cache/
+*.cache
+__pycache__/
+.sass-cache/
+
+# ============================================================================
+# Fichiers volumineux (facultatif)
+# ============================================================================
+# Décommenter si vous voulez ignorer les gros fichiers
+# *.mp4
+# *.mov
+# *.avi
+# *.mkv
+# *.iso
+
+# ============================================================================
+# Fichiers spécifiques au projet A/B Testing
+# ============================================================================
+# Datasets volumineux
+*.parquet
+*.feather
+
+# Résultats d'expériences
+experiments/results/
+experiments/data/
+
+# Fichiers temporaires d'analyse
+analysis/temp/
+scratch/
+
+# ============================================================================
+# Keep empty directories
+# ============================================================================
+# Utiliser des fichiers .gitkeep pour garder les dossiers vides dans git
+!**/.gitkeep
